@@ -1,0 +1,32 @@
+IDPhoto 1.0.0 para Windows x64
+Desarrollado por Julio Pasquier
+https://www.codexni.com/
+
+INICIO RÁPIDO
+
+1. Extrae el ZIP y abre IDPhoto.exe.
+2. Arrastra fotos a la ventana o pulsa Ctrl + O.
+3. Indica ancho y alto en píxeles. El tamaño inicial es 111 × 96 px.
+4. Revisa cada retrato. Arrastra para moverlo y gira la rueda para cambiar
+   el zoom. Usa las flechas de giro cuando la foto esté de lado.
+5. Elige JPG o JPEG y ajusta la calidad. Comprueba el peso en Vista previa.
+6. Pulsa Ctrl + E para exportar el lote o Ctrl + Mayús + E para guardar
+   solo la foto activa. Selecciona una carpeta existente y pulsa Guardar.
+
+La aplicación utiliza Microsoft Edge WebView2 Runtime y Microsoft Visual C++
+Redistributable x64. Si falta alguno, puedes obtenerlo desde Microsoft.
+
+https://developer.microsoft.com/microsoft-edge/webview2/
+https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+Las imágenes se procesan en tu equipo. Revisa las fotos con aviso naranja
+y ajusta el encuadre si hace falta. Conserva los originales en su ubicación
+mientras trabajas. La lista de fotos y los recortes se descartan al cerrar.
+
+Código fuente y capturas
+https://github.com/IncogNito-xyz/IDPhoto
+
+El archivo LICENSE contiene la licencia MIT de IDPhoto. Las condiciones de
+los componentes de terceros se incluyen en LICENCIAS.txt.
+
+This software is based in part on the work of the Independent JPEG Group.

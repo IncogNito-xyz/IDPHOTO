@@ -1,0 +1,7 @@
+/target/
+/qa/
+*.pdb
+/.playwright-cli/
+/output/
+/IDPhoto.exe
+/IDPhoto-Windows-x64.zip

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>IDPhoto</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <strong class="brand"><span id="logo"></span>IDPhoto</strong>
+  <nav>
+    <button data-menu="file">Archivo</button>
+    <button data-menu="edit">Edición</button>
+    <button data-menu="view">Vista</button>
+    <button data-menu="help">Ayuda</button>
+  </nav>
+  <div class="spacer"></div>
+  <button id="theme" class="square" title="Cambiar tema" data-icon="sun"></button>
+  <i class="divider"></i>
+  <button class="outline" data-act="pick" data-icon="image-plus">Importar fotos</button>
+</header>
+<main>
+  <aside class="library">
+    <div class="panelTitle"><span>Fotos</span><b id="count">0</b><div class="spacer"></div>
+      <button class="square" id="layout" data-icon="layout-grid" title="Vista en cuadrícula"></button>
+      <button class="square" data-menu="batch" data-icon="ellipsis" title="Opciones del lote"></button>
+    </div>
+    <div class="fileArea">
+      <div id="noFiles" class="center"><span data-icon="images"></span><strong>Sin fotos</strong><small>Las fotos que importes<br>aparecerán aquí.</small></div>
+      <div id="list"></div>
+    </div>
+    <div class="add"><button data-act="pick" data-icon="plus">Añadir fotos</button></div>
+  </aside>
+  <section class="workspace">
+    <div class="tools">
+      <button data-act="undo" class="square" title="Deshacer (Ctrl+Z)" data-icon="undo-2"></button>
+      <button data-act="redo" class="square" title="Rehacer (Ctrl+Y)" data-icon="redo-2"></button>
+      <i class="divider"></i>
+      <button data-act="left" class="square" title="Girar a la izquierda" data-icon="rotate-ccw"></button>
+      <button data-act="right" class="square" title="Girar a la derecha" data-icon="rotate-cw"></button>
+      <div class="spacer"></div>
+      <button data-act="grid" class="square" title="Mostrar u ocultar guías (G)" data-icon="grid-3x3"></button>
+      <button data-act="original" class="square" title="Ver original (Espacio)" data-icon="eye"></button>
+      <i class="divider"></i>
+      <button data-act="reset" data-icon="refresh-ccw">Restablecer</button>
+    </div>
+    <div id="stage">
+      <div id="empty" class="center">
+        <svg class="art" viewBox="0 0 220 162" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sheet" x2=".85" y2="1"><stop stop-color="#f0eaff"/><stop offset="1" stop-color="#ae9bed"/></linearGradient>
+            <linearGradient id="portrait" x2=".8" y2="1"><stop stop-color="#bfa8fd"/><stop offset="1" stop-color="#8371c5"/></linearGradient>
+            <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="1" dy="7" stdDeviation="6" flood-color="#10092a" flood-opacity=".32"/></filter>
+          </defs>
+          <g filter="url(#shadow)">
+            <g transform="rotate(-15 83 85)">
+              <rect x="39" y="32" width="92" height="105" rx="10" fill="#71639e" stroke="#a594da"/>
+              <rect x="46" y="39" width="78" height="82" rx="5" fill="#4d466d"/>
+              <circle cx="64" cy="60" r="8" fill="#b5a0f6"/>
+              <path d="M46 104 67 78 96 107 124 83V116Q124 121 119 121H51Q46 121 46 116Z" fill="#9985d8"/>
+            </g>
+            <g transform="rotate(10 132 80)">
+              <rect x="82" y="20" width="101" height="120" rx="10" fill="url(#sheet)" stroke="#f1ecff"/>
+              <rect x="89" y="27" width="87" height="100" rx="5" fill="url(#portrait)"/>
+              <path d="M96 127V118Q98 105 117 99L124 95H142L149 99Q168 105 170 118V127Z" fill="#3e345f"/>
+              <path d="M124 83 142 83 143 98Q133 110 123 98Z" fill="#d3b9f3"/>
+              <path d="M112 70Q109 55 122 49Q145 40 153 61L152 77 146 85Q132 104 118 85Z" fill="#efe2ff"/>
+              <path d="M112 74Q103 54 117 48Q120 40 135 40Q160 41 153 75L148 65Q135 65 126 56Q123 65 116 66L114 75Z" fill="#3e345f"/>
+              <path d="M103 55V41H117M148 41H162V55M162 85V99H148M117 99H103V85" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+          </g>
+          <path d="M55 16V32M47 24H63M192 110V122M186 116H198" stroke="#b29aff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <h1 id="dropTitle">Arrastra tus fotos aquí</h1>
+        <p id="dropText">El rostro se centrará automáticamente.</p>
+        <button class="primary" data-act="pick" data-icon="folder-open">Seleccionar fotos</button>
+        <small>JPG, PNG, WebP, BMP y TIFF</small>
+      </div>
+      <div id="scene" hidden>
+        <img id="photo" draggable="false" alt="">
+        <div id="frame"><div id="guides"></div><i></i><i></i><i></i><i></i></div>
+        <span id="originalTag" hidden>Original</span>
+      </div>
+      <span id="wait" hidden>Procesando…</span>
+    </div>
+    <div class="under">
+      <button class="square" data-act="minus" data-icon="minus" title="Alejar"></button>
+      <input id="zoom" type="range" min="100" max="600" value="100" aria-label="Zoom del recorte">
+      <button class="square" data-act="plus" data-icon="plus" title="Acercar"></button>
+      <output id="zoomValue">100 %</output><i class="divider"></i>
+      <button data-act="fit" class="square" data-icon="maximize" title="Ajustar al marco"></button>
+    </div>
+  </section>
+  <aside class="inspector">
+    <div class="panelTitle"><span data-icon="sliders-horizontal">Ajustes</span><div class="spacer"></div>
+      <button class="square" data-act="defaults" title="Restaurar ajustes de salida" data-icon="rotate-ccw"></button>
+    </div>
+    <div class="options">
+      <section>
+        <h2>Tamaño de salida <button id="presets" data-menu="presets" title="Tamaños predefinidos">Preajustes <span data-icon="chevron-down"></span></button></h2>
+        <div class="dimensions">
+          <label>Ancho<div class="field"><input type="number" id="width" min="1" max="8192" value="111" required><span>px</span></div></label>
+          <button class="square" id="swap" data-icon="arrow-left-right" title="Intercambiar ancho y alto"></button>
+          <label>Alto<div class="field"><input type="number" id="height" min="1" max="8192" value="96" required><span>px</span></div></label>
+        </div>
+        <small id="hint">Se aplica a todas las fotos</small>
+      </section>
+      <section>
+        <h2>Encuadre <span id="mode"></span></h2>
+        <div class="row">
+          <button data-act="center" class="outline wide" data-icon="scan-face">Centrar rostro</button>
+          <button id="moreFaces" class="outline" data-menu="faces" hidden></button>
+        </div>
+        <small id="faceInfo" hidden></small>
+      </section>
+      <section>
+        <h2>Exportación</h2>
+        <div class="row format">Formato<div class="spacer"></div>
+        <div class="switch"><button id="jpg" class="active">JPG</button><button id="jpeg">JPEG</button></div></div>
+        <div class="row">Calidad<div class="spacer"></div><output id="qualityValue">85 %</output></div>
+        <input type="range" min="1" max="100" value="85" id="quality" aria-label="Calidad JPEG">
+        <div class="row"><small>Menor peso</small><div class="spacer"></div><small>Mayor calidad</small></div>
+      </section>
+      <section class="preview">
+        <h2>Vista previa <span id="sizeLabel">111 × 96 px</span></h2>
+        <div id="result"><span data-icon="image"></span><img id="sample" alt="Resultado del recorte" hidden></div>
+        <div class="row" id="weight" hidden><small id="bytes"></small><div class="spacer"></div><small id="saving"></small></div>
+      </section>
+    </div>
+    <div class="exportBar">
+      <div><button class="primary" data-act="export" data-icon="download">Exportar fotos</button><button class="primary" data-menu="export" data-icon="chevron-down" title="Opciones de exportación"></button></div>
+    </div>
+  </aside>
+</main>
+<footer><span id="status" data-icon="hard-drive">Procesamiento local</span><div class="spacer"></div><span id="meta"></span><i class="divider"></i><span id="output"></span></footer>
+<div id="menu" hidden></div>
+<div id="drop" class="center" hidden><span data-icon="image-plus"></span>Suelta las fotos para importarlas</div>
+<div id="toast" hidden></div>
+<dialog id="destination">
+  <form id="saveForm">
+    <h2><span id="exportTitle"></span><button type="button" id="cancelX" class="square" title="Cerrar" data-icon="x"></button></h2>
+    <p id="summary"></p>
+    <label for="folder">Carpeta de destino</label>
+    <div class="row folderBox"><input id="folder" type="text" placeholder="Pega una ruta o elige una carpeta" required><button type="button" id="browse" class="outline" data-icon="folder-open">Elegir</button></div>
+    <small id="saveHint"></small>
+    <div class="row end"><button type="button" id="cancelSave">Cancelar</button><button type="submit" class="primary" id="confirm" data-icon="download">Guardar</button></div>
+  </form>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="aboutHeader">
+    <span id="aboutLogo" aria-hidden="true"></span>
+    <div><h2 id="aboutTitle">IDPhoto 1.0</h2>Editor de retratos para Windows</div>
+    <div class="spacer"></div>
+    <button type="button" class="square" id="aboutClose" title="Cerrar" data-icon="x"></button>
+  </div>
+  <div class="aboutBody">
+    <div>Desarrollado por <strong>Julio Pasquier</strong></div>
+    <div id="authorLinks" class="creditLinks"></div>
+    <p>Las fotografías se procesan en tu equipo.</p>
+    <h3>Créditos y repositorios</h3>
+    <dl id="repositories"></dl>
+    <small id="linkError" class="warning" role="alert" hidden>No se pudo abrir el navegador. Copia la dirección del enlace.</small>
+  </div>
+  <form method="dialog" class="row end"><button class="primary" autofocus>Aceptar</button></form>
+</dialog>
+<dialog id="dialog"><h2><span id="heading"></span><button id="close" class="square" data-icon="x" title="Cerrar"></button></h2><div id="content"></div><div id="actions"></div></dialog>
+<script>/*ICONS*/</script><script>/*EDITOR*/</script>
+</body>
+</html>
